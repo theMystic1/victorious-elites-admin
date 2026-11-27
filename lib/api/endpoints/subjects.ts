@@ -45,6 +45,13 @@ const addNewSubjectClass = (
     subjectClass,
   );
 };
+const removeSubjectClass = (
+  subjectId: string,
+  // subjectClass: SubjectClassType,
+  classId: string,
+) => {
+  return apiClient.delete(`${subjectBase}/${subjectId}/class/${classId}`);
+};
 
 // const updateSubjectClass = (
 //   subjectId: string,
@@ -74,6 +81,7 @@ export {
   getClassSubjects,
   getSubjectClass,
   addNewSubjectClass,
+  removeSubjectClass,
   // updateSubjectClass,
   // deleteSubjectClass,
 };

@@ -21,8 +21,14 @@ import { useClasses } from "@/hooks/useClasses";
 import { useSubjects } from "@/hooks/useSubjects";
 import SectionSkeleton from "../ui/reusables/section-loader";
 
+import { FaRegTrashAlt } from "react-icons/fa";
+import { DeleteConfirmModal } from "../students/students-modal";
+import { removeSubjectClass } from "@/lib/api/endpoints/subjects";
+
 const ClassSubjects = () => {
   const [openModal, setOpenModal] = useState(false);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+  const [seletedSubId, setSelectedSubId] = useState<any>("");
   const { classId } = useParams();
 
   const { classSubjectsData, isLoadingClassSubjects, refetchClassSubjects } =
@@ -37,6 +43,8 @@ const ClassSubjects = () => {
   const fetchedSubjects: SubjectType[] = subjectsData?.data?.subjects ?? [];
 
   const handleOpen = () => setOpenModal(true);
+
+  // console.log(subjectClasses);
   return (
     <Cols>
       <TableOverflow>
@@ -64,6 +72,7 @@ const ClassSubjects = () => {
                 <Td>Name</Td>
                 <Td>Code</Td>
                 <Td>Status</Td>
+                <Td>Action</Td>
               </Tr>
             </TableHeader>
             <Tbody>
@@ -80,6 +89,17 @@ const ClassSubjects = () => {
                       }
                     />
                   </Td>
+                  <Td>
+                    <button
+                      onClick={() => {
+                        setSelectedSubId((cls.subjectId as SubjectType)?._id);
+                        setOpenDeleteModal(true);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <FaRegTrashAlt color="red" size={16} />
+                    </button>
+                  </Td>
                 </Tr>
               ))}
             </Tbody>
@@ -93,6 +113,21 @@ const ClassSubjects = () => {
         subjectId={classId as string}
         refetchStaff={refetchClassSubjects}
         subjects={fetchedSubjects}
+      />
+
+      <DeleteConfirmModal
+        open={openDeleteModal}
+        onClose={() => {
+          setOpenDeleteModal(false);
+          setSelectedSubId("");
+        }}
+        item="Subject from class"
+        refetch={refetchClassSubjects}
+        studentId={seletedSubId as string}
+        onDeleteAction={async (id) => {
+          await removeSubjectClass(id, classId as string);
+          refetchClassSubjects();
+        }}
       />
     </Cols>
   );
